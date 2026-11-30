@@ -4,8 +4,18 @@ import "./App.css";
 function App() {
   const [account, setAccount] = useState(null);
 
-  function handleOpenAccount() {
-    setAccount({ id: "S-1000", balance: 0 });
+  async function handleOpenAccount() {
+    const response = await fetch("http://localhost:8080/accounts/savings", {
+      method: "POST",
+    });
+
+    if (!response.ok) {
+      console.error("Konto konnte nicht eröffnet werden:", response.status);
+      return;
+    }
+
+    const data = await response.json();
+    setAccount({ id: data.id, balance: 0 });
   }
 
   return (
