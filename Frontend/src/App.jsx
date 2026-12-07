@@ -4,6 +4,7 @@ import "./App.css";
 function App() {
   const [account, setAccount] = useState(null);
   const [amount, setAmount] = useState("");
+  const [error, setError] = useState("");
 
   async function handleOpenAccount() {
     const response = await fetch("http://localhost:8080/accounts/savings", {
@@ -11,10 +12,10 @@ function App() {
     });
 
     if (!response.ok) {
-      console.error("Konto konnte nicht eröffnet werden:", response.status);
+      const data = await response.json().catch(() => null);
+      setError(data?.error || "Die Buchung konnte nicht durchgeführt werden.");
       return;
     }
-
     const { id } = await response.json();
 
     const balanceResponse = await fetch(
@@ -33,8 +34,13 @@ function App() {
     setAccount({ id, balance });
   }
 
-  async function handleDeposit(event) {
+  async function handleTransaction(event) {
     event.preventDefault();
+
+    const operation =
+      event.nativeEvent.submitter?.value === "withdraw"
+        ? "withdraw"
+        : "deposit";
 
     const id = account.id;
     const amountInMillirappen = Math.round(Number(amount) * 100_000);
@@ -47,7 +53,7 @@ function App() {
     }
 
     const response = await fetch(
-      `http://localhost:8080/accounts/${encodeURIComponent(id)}/deposit`,
+      `http://localhost:8080/accounts/${encodeURIComponent(id)}/${operation}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -79,7 +85,7 @@ function App() {
           <p>Kontonummer: {account.id}</p>
           <p>Saldo: CHF {(account.balance / 100_000).toFixed(2)}</p>
 
-          <form onSubmit={handleDeposit}>
+          <form onSubmit={handleTransaction}>
             <label htmlFor="deposit-amount">Betrag in CHF</label>
             <input
               id="deposit-amount"
@@ -90,8 +96,14 @@ function App() {
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
             />
-            <button type="submit">Einzahlen</button>
+            <button type="submit" value="deposit">
+              Einzahlen
+            </button>
+            <button type="submit" value="withdraw">
+              Abheben
+            </button>
           </form>
+          {error && <p role="alert">{error}</p>}
         </div>
       )}
     </>

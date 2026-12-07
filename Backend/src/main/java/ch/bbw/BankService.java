@@ -16,6 +16,11 @@ public class BankService {
         return bank.createSavingsAccount();
     }
 
+    public long withdraw(String id, long amount)
+            throws InvalidAmountException, InvalidDateException {
+        return bank.withdraw(id, Scheduled.now(), amount);
+    }
+
         public long deposit(String id, long amount)
         throws InvalidAmountException, InvalidDateException {
             bank.deposit(id, Scheduled.now(), amount);
