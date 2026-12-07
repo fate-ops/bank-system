@@ -7,15 +7,17 @@ function App() {
   const [error, setError] = useState("");
 
   async function handleOpenAccount() {
+    setError("");
+
     const response = await fetch("http://localhost:8080/accounts/savings", {
       method: "POST",
     });
 
     if (!response.ok) {
-      const data = await response.json().catch(() => null);
-      setError(data?.error || "Die Buchung konnte nicht durchgeführt werden.");
+      console.error("Konto konnte nicht eröffnet werden:", response.status);
       return;
     }
+
     const { id } = await response.json();
 
     const balanceResponse = await fetch(
@@ -36,6 +38,7 @@ function App() {
 
   async function handleTransaction(event) {
     event.preventDefault();
+    setError("");
 
     const operation =
       event.nativeEvent.submitter?.value === "withdraw"
@@ -49,6 +52,7 @@ function App() {
       !Number.isSafeInteger(amountInMillirappen) ||
       amountInMillirappen <= 0
     ) {
+      setError("Gib einen gültigen Betrag grösser als null ein.");
       return;
     }
 
@@ -62,7 +66,8 @@ function App() {
     );
 
     if (!response.ok) {
-      console.error("Einzahlung fehlgeschlagen:", response.status);
+      const data = await response.json().catch(() => null);
+      setError(data?.error || "Die Buchung konnte nicht durchgeführt werden.");
       return;
     }
 
@@ -86,9 +91,9 @@ function App() {
           <p>Saldo: CHF {(account.balance / 100_000).toFixed(2)}</p>
 
           <form onSubmit={handleTransaction}>
-            <label htmlFor="deposit-amount">Betrag in CHF</label>
+            <label htmlFor="transaction-amount">Betrag in CHF</label>
             <input
-              id="deposit-amount"
+              id="transaction-amount"
               type="number"
               min="0.01"
               step="0.01"
@@ -103,6 +108,7 @@ function App() {
               Abheben
             </button>
           </form>
+
           {error && <p role="alert">{error}</p>}
         </div>
       )}
