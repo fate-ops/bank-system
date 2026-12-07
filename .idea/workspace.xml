@@ -4,7 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="930d079a-4418-4666-b1f7-7619c9547c83" name="Changes" comment="" />
+    <list default="true" id="930d079a-4418-4666-b1f7-7619c9547c83" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Backend/src/main/java/ch/bbw/AccountsController.java" beforeDir="false" afterPath="$PROJECT_DIR$/Backend/src/main/java/ch/bbw/AccountsController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Backend/src/main/java/ch/bbw/BankService.java" beforeDir="false" afterPath="$PROJECT_DIR$/Backend/src/main/java/ch/bbw/BankService.java" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -52,7 +56,7 @@
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
     &quot;Spring Boot.NewBankApplication.executor&quot;: &quot;Run&quot;,
     &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;sparkonto-eröffnen&quot;,
     &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;C:/Users/fatli/Desktop/Semester 3/M320/Praxis/bank-system/new-bank&quot;,
@@ -125,6 +129,8 @@
       <workItem from="1794817726620" duration="2032000" />
       <workItem from="1795003974492" duration="642000" />
       <workItem from="1796024478592" duration="613000" />
+      <workItem from="1796629102940" duration="375000" />
+      <workItem from="1796629637805" duration="24000" />
     </task>
     <servers />
   </component>
