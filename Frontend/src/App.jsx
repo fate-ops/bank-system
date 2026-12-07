@@ -1,122 +1,119 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [account, setAccount] = useState(null);
+  const [amount, setAmount] = useState("");
+  const [error, setError] = useState("");
+
+  async function handleOpenAccount() {
+    setError("");
+
+    const response = await fetch("http://localhost:8080/accounts/savings", {
+      method: "POST",
+    });
+
+    if (!response.ok) {
+      console.error("Konto konnte nicht eröffnet werden:", response.status);
+      return;
+    }
+
+    const { id } = await response.json();
+
+    const balanceResponse = await fetch(
+      `http://localhost:8080/accounts/${encodeURIComponent(id)}/balance`,
+    );
+
+    if (!balanceResponse.ok) {
+      console.error(
+        "Saldo konnte nicht geladen werden:",
+        balanceResponse.status,
+      );
+      return;
+    }
+
+    const { balance } = await balanceResponse.json();
+    setAccount({ id, balance });
+  }
+
+  async function handleTransaction(event) {
+    event.preventDefault();
+    setError("");
+
+    const operation =
+      event.nativeEvent.submitter?.value === "withdraw"
+        ? "withdraw"
+        : "deposit";
+
+    const id = account.id;
+    const amountInMillirappen = Math.round(Number(amount) * 100_000);
+
+    if (
+      !Number.isSafeInteger(amountInMillirappen) ||
+      amountInMillirappen <= 0
+    ) {
+      setError("Gib einen gültigen Betrag grösser als null ein.");
+      return;
+    }
+
+    const response = await fetch(
+      `http://localhost:8080/accounts/${encodeURIComponent(id)}/${operation}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: amountInMillirappen }),
+      },
+    );
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => null);
+      setError(data?.error || "Die Buchung konnte nicht durchgeführt werden.");
+      return;
+    }
+
+    const { balance } = await response.json();
+    setAccount((current) =>
+      current?.id === id ? { ...current, balance } : current,
+    );
+    setAmount("");
+  }
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+      <h1>Fatlind-Hassan Bank</h1>
+      <button type="button" onClick={handleOpenAccount}>
+        Sparkonto eröffnen
+      </button>
+
+      {account && (
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+          <p>Kontonummer: {account.id}</p>
+          <p>Saldo: CHF {(account.balance / 100_000).toFixed(2)}</p>
 
-      <div className="ticks"></div>
+          <form onSubmit={handleTransaction}>
+            <label htmlFor="transaction-amount">Betrag in CHF</label>
+            <input
+              id="transaction-amount"
+              type="number"
+              min="0.01"
+              step="0.01"
+              required
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+            />
+            <button type="submit" value="deposit">
+              Einzahlen
+            </button>
+            <button type="submit" value="withdraw">
+              Abheben
+            </button>
+          </form>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          {error && <p role="alert">{error}</p>}
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      )}
     </>
-  )
+  );
 }
 
-export default App
+export default App;
